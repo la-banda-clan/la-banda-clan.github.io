@@ -54,16 +54,17 @@
         display: flex;
         align-items: center;
         overflow: hidden;
-        border: 0;
-        border-radius: 0;
-        background: transparent;
-        box-shadow: none;
+        border: 1px solid rgb(112 130 155 / 70%);
+        border-radius: 0.6cqw;
+        background: #060b16;
+        box-shadow: 0 0 0 1px rgb(0 0 0 / 40%);
       }
       .search-form input {
         position: relative; z-index: 1;
-        width: 89%;
+        width: 100%;
+        min-width: 0;
         height: 100%;
-        padding: 0 2.45cqw 0 0.85cqw;
+        padding: 0 2.55cqw 0 0.85cqw;
         border: 0;
         outline: 0;
         color: #f5f7fb;
@@ -71,23 +72,28 @@
         font: 0.76cqw Arial, sans-serif;
       }
       .search-form input::placeholder { color: #a4a9b5; opacity: 1; }
-      .search-text-mask {
-        position: absolute; z-index: 0; left: 0.4%; top: 10%; width: 87%; height: 80%;
-        border-radius: 0.55cqw; background: #060b16; pointer-events: none;
-      }
       .search-submit {
         position: absolute;
         z-index: 2;
         right: 0;
         top: 0;
-        width: 2.25cqw;
+        width: 2.55cqw;
         height: 100%;
         padding: 0;
         border: 0;
         color: #f5f7fb;
         background: transparent;
         cursor: pointer;
-        font-size: 0;
+        display: grid;
+        place-items: center;
+      }
+      .search-submit svg {
+        width: 1.15cqw;
+        height: 1.15cqw;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
       }
       .chat-form {
         position: absolute;
@@ -182,7 +188,7 @@
       }
       .clan-stat-values output {
         height: 100%; margin: 0 6%; display: grid; place-items: center;
-        border-radius: 3px; background: rgb(7 17 31 / 98%);
+        border-radius: 3px; background: #07111f;
         color: #f5f7fb; font-size: 1.55cqw; font-weight: 700; line-height: 1;
         text-shadow: 0 1px 2px #000; white-space: nowrap;
       }
@@ -344,9 +350,10 @@
 
         <form class="search-form" id="searchForm" role="search">
           <label class="sr-only" for="playerSearch">Buscar jugadores</label>
-          <span class="search-text-mask" aria-hidden="true"></span>
           <input id="playerSearch" name="q" type="search" placeholder="Buscar jugadores..." autocomplete="off" />
-          <button class="search-submit" type="submit" aria-label="Buscar">⌕</button>
+          <button class="search-submit" type="submit" aria-label="Buscar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.4"></circle><path d="m15.6 15.6 5 5"></path></svg>
+          </button>
         </form>
         <div class="header-account-overlay" aria-label="Tu cuenta">
           <button class="header-notifications" id="notificationButton" type="button" aria-label="Notificaciones" title="Notificaciones" hidden>

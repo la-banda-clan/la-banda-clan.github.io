@@ -87,6 +87,11 @@ create table if not exists public.chat_reactions (
   primary key (message_id, user_id, emoji)
 );
 
+create table if not exists public.clan_followers (
+  user_id uuid primary key references public.profiles(id) on delete cascade,
+  followed_at timestamptz not null default now()
+);
+
 create table if not exists public.clan_invite_attempts (
   user_id uuid primary key references auth.users(id) on delete cascade,
   attempts integer not null default 0,
@@ -99,6 +104,7 @@ alter table public.member_links enable row level security;
 alter table public.member_videos enable row level security;
 alter table public.chat_messages enable row level security;
 alter table public.chat_reactions enable row level security;
+alter table public.clan_followers enable row level security;
 alter table public.clan_invite_attempts enable row level security;
 revoke all on public.clan_invite_attempts from anon, authenticated;
 
@@ -140,6 +146,15 @@ create policy "users add their own reactions" on public.chat_reactions for inser
 drop policy if exists "users remove their own reactions" on public.chat_reactions;
 create policy "users remove their own reactions" on public.chat_reactions for delete using (user_id = (select auth.uid()));
 
+drop policy if exists "clan followers are public" on public.clan_followers;
+create policy "clan followers are public" on public.clan_followers for select using (true);
+drop policy if exists "users follow the clan" on public.clan_followers;
+create policy "users follow the clan" on public.clan_followers for insert to authenticated
+  with check (user_id = (select auth.uid()));
+drop policy if exists "users unfollow the clan" on public.clan_followers;
+create policy "users unfollow the clan" on public.clan_followers for delete to authenticated
+  using (user_id = (select auth.uid()));
+
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values ('video-clips', 'video-clips', true, 52428800, array['video/mp4', 'video/webm'])
 on conflict (id) do update set public = true, file_size_limit = 52428800, allowed_mime_types = excluded.allowed_mime_types;
@@ -169,13 +184,25 @@ do $$ begin
   alter publication supabase_realtime add table public.chat_reactions;
 exception when duplicate_object then null;
 end $$;
-
+do $$ begin
+  alter publication supabase_realtime add table public.profiles;
+exception when duplicate_object then null;
+end $$;
+do $$ begin
+  alter publication supabase_realtime add table public.member_videos;
+exception when duplicate_object then null;
+end $$;
+do $$ begin
+  alter publication supabase_realtime add table public.clan_followers;
+exception when duplicate_object then null;
+end $$;
 
 -- Permisos de tabla para la web; RLS sigue aplicándose a cada consulta.
 grant usage on schema public to anon, authenticated;
-grant select on public.profiles, public.member_links, public.member_videos, public.chat_messages, public.chat_reactions to anon, authenticated;
+grant select on public.profiles, public.member_links, public.member_videos, public.chat_messages, public.chat_reactions, public.clan_followers to anon, authenticated;
 grant update on public.profiles to authenticated;
 grant insert, update, delete on public.member_links to authenticated;
 grant insert, delete on public.member_videos to authenticated;
 grant insert, delete on public.chat_messages to authenticated;
 grant insert, delete on public.chat_reactions to authenticated;
+grant insert, delete on public.clan_followers to authenticated;

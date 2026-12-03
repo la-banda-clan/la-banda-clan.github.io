@@ -1,5 +1,6 @@
 /* Public Supabase client settings; secret keys are never placed here. */
 window.LA_BANDA_CONFIG = {
   supabaseUrl: "https://gpyullzjlvatupqxgqkv.supabase.co",
-  supabaseAnonKey: "sb_publishable_lh-AGYNPF9edVj7jQvhHcQ__qQfEYou"
+  supabaseAnonKey: "sb_publishable_lh-AGYNPF9edVj7jQvhHcQ__qQfEYou",
+  socialProviders: { google: false, facebook: false }
 };

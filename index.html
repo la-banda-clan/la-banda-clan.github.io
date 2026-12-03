@@ -60,18 +60,24 @@
         box-shadow: none;
       }
       .search-form input {
+        position: relative; z-index: 1;
         width: 89%;
         height: 100%;
         padding: 0 2.45cqw 0 0.85cqw;
         border: 0;
         outline: 0;
         color: #f5f7fb;
-        background: #060b16;
+        background: transparent;
         font: 0.76cqw Arial, sans-serif;
       }
       .search-form input::placeholder { color: #a4a9b5; opacity: 1; }
+      .search-text-mask {
+        position: absolute; z-index: 0; left: 0.4%; top: 10%; width: 87%; height: 80%;
+        border-radius: 0.55cqw; background: #060b16; pointer-events: none;
+      }
       .search-submit {
         position: absolute;
+        z-index: 2;
         right: 0;
         top: 0;
         width: 2.25cqw;
@@ -169,6 +175,44 @@
         color: #fff; background: #142a47; font-size: 1.5cqw;
       }
       .member-empty { color: #aab8ca; font-size: 0.85cqw; text-align: center; }
+      .clan-stat-values {
+        position: absolute; z-index: 3; left: 71.9%; top: 88.25%; width: 26.1%; height: 3.45%;
+        display: grid; grid-template-columns: repeat(3, 1fr); align-items: center;
+        color: #f5f7fb; text-align: center; pointer-events: none;
+      }
+      .clan-stat-values output {
+        height: 100%; margin: 0 6%; display: grid; place-items: center;
+        border-radius: 3px; background: rgb(7 17 31 / 98%);
+        color: #f5f7fb; font-size: 1.55cqw; font-weight: 700; line-height: 1;
+        text-shadow: 0 1px 2px #000; white-space: nowrap;
+      }
+      .follow-clan-button {
+        position: absolute; z-index: 4; left: 92.2%; top: 83.3%; width: 3%; height: 4.7%;
+        padding: 0; border: 0; border-radius: 50%; color: transparent;
+        background: transparent; cursor: pointer;
+      }
+      .follow-clan-button:focus-visible { outline: 2px solid #67c7ff; outline-offset: 1px; }
+      .header-account-overlay {
+        position: absolute; z-index: 5; left: 85.3%; top: 0; width: 14.7%; height: 6.8%;
+        display: flex; align-items: center; justify-content: flex-end; gap: 0.45cqw;
+        padding: 0 1.2% 0 0.7%; background: rgb(3 8 18 / 98%);
+      }
+      .header-notifications, .header-profile {
+        display: flex; align-items: center; justify-content: center; border: 0;
+        color: #f5f7fb; background: transparent; cursor: pointer;
+      }
+      .header-notifications { width: 2.25cqw; height: 2.5cqw; padding: 0; }
+      .header-notifications[hidden] { display: none; }
+      .header-notifications svg { width: 1.45cqw; height: 1.45cqw; fill: currentColor; }
+      .header-profile { min-width: 0; max-width: 10cqw; gap: 0.45cqw; padding: 0.15cqw; }
+      .header-avatar {
+        flex: 0 0 auto; width: 2.05cqw; height: 2.05cqw; display: grid; place-items: center;
+        border: 1px solid #71829a; border-radius: 50%; color: #fff; background: #263b55;
+        font-size: 0.85cqw; font-weight: 700;
+      }
+      .header-profile-name {
+        overflow: hidden; color: #f5f7fb; font-size: 0.75cqw; text-overflow: ellipsis; white-space: nowrap;
+      }
       .register-trigger {
         position: absolute; left: 50%; top: 91.4%; transform: translate(-50%, -50%);
         padding: 0.35cqw 0.7cqw; border: 1px solid #617998; border-radius: 0.4cqw;
@@ -199,6 +243,7 @@
       .dialog-content button:disabled { opacity:.55; cursor:wait; }
       .dialog-note { margin-top:12px !important; color:#9fb0c6 !important; font-size:13px; }
       .dialog-tabs { display:flex; gap:8px; margin:16px 0; }
+      .dialog-content .social-provider:disabled { cursor:not-allowed; }
       .dialog-tabs button[aria-selected="true"] { border-color:#ffd02a; background:#18365b; }
       .content-list { display:grid; gap:8px; margin-top:14px; }
       .content-item { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px; border:1px solid #293f5d; border-radius:8px; background:#0b1728; }
@@ -299,11 +344,19 @@
 
         <form class="search-form" id="searchForm" role="search">
           <label class="sr-only" for="playerSearch">Buscar jugadores</label>
+          <span class="search-text-mask" aria-hidden="true"></span>
           <input id="playerSearch" name="q" type="search" placeholder="Buscar jugadores..." autocomplete="off" />
           <button class="search-submit" type="submit" aria-label="Buscar">⌕</button>
         </form>
-        <button class="hotspot" style="--x:86.2%;--y:1.4%;--w:3.1%;--h:4.8%" data-page="Notificaciones" aria-label="Notificaciones: 3 nuevas"></button>
-        <button class="hotspot" style="--x:89.2%;--y:1.2%;--w:10.4%;--h:5.2%" data-page="Perfil" aria-label="Perfil de Jugador Pro"></button>
+        <div class="header-account-overlay" aria-label="Tu cuenta">
+          <button class="header-notifications" id="notificationButton" type="button" aria-label="Notificaciones" title="Notificaciones" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.2 2.2 0 0 0 2.18-2h-4.36A2.2 2.2 0 0 0 12 22Zm7-5-1.8-2.1V10a5.2 5.2 0 0 0-4.2-5.1V4a1 1 0 0 0-2 0v.9A5.2 5.2 0 0 0 6.8 10v4.9L5 17v1h14v-1Z"/></svg>
+          </button>
+          <button class="header-profile" id="headerProfileButton" type="button" aria-label="Iniciar sesión">
+            <span class="header-avatar" id="headerAvatarInitial" aria-hidden="true">↗</span>
+            <span class="header-profile-name" id="headerProfileName">Iniciar sesión</span>
+          </button>
+        </div>
 
         <button class="hotspot" style="--x:1.5%;--y:42.2%;--w:47.4%;--h:34.2%" data-page="Directo en vivo" aria-label="Abrir el directo en vivo"></button>
         <button class="hotspot" style="--x:49.7%;--y:42.2%;--w:26.3%;--h:28.2%" data-page="Chat en directo" aria-label="Información del chat en directo"></button>
@@ -328,12 +381,13 @@
         <div class="video-placeholders" id="videoGrid"><div class="video-placeholder"></div><div class="video-placeholder"></div><div class="video-placeholder"></div></div>
         <button class="hotspot" style="--x:29.9%;--y:79.4%;--w:6.4%;--h:3.2%" data-page="Todos los vídeos" aria-label="Ver todos los vídeos"></button>
 
-        <button class="hotspot" style="--x:38.8%;--y:82.8%;--w:5.5%;--h:11%" data-member="Líder del clan" aria-label="Perfil: líder del clan"></button>
-        <button class="hotspot" style="--x:45.3%;--y:82.8%;--w:5.5%;--h:11%" data-member="CarlosBF6" aria-label="Perfil: CarlosBF6"></button>
-        <button class="hotspot" style="--x:51.8%;--y:82.8%;--w:5.5%;--h:11%" data-member="Fenix18" aria-label="Perfil: Fenix18"></button>
-        <button class="hotspot" style="--x:58.3%;--y:82.8%;--w:5.5%;--h:11%" data-member="AlexGamer" aria-label="Perfil: AlexGamer"></button>
-        <button class="hotspot" style="--x:64.8%;--y:82.8%;--w:5.5%;--h:11%" data-member="Jugador Pro" aria-label="Perfil: Jugador Pro"></button>
         <div class="member-surface" id="memberSurface" aria-live="polite"><span class="member-empty">Aún no hay miembros registrados</span></div>
+        <div class="clan-stat-values" role="group" aria-label="Estadísticas reales del clan">
+          <output id="membersStat" aria-label="Miembros">—</output>
+          <output id="videosStat" aria-label="Vídeos">—</output>
+          <output id="followersStat" aria-label="Seguidores">—</output>
+        </div>
+        <button class="follow-clan-button" id="followClanButton" type="button" aria-label="Seguir a La Banda" aria-pressed="false" title="Seguir a La Banda"></button>
         <button class="register-trigger" id="registerTrigger" type="button">Acceder / registrarme</button>
         <button class="hotspot" style="--x:62.6%;--y:79.4%;--w:5.5%;--h:3.2%" data-page="Miembros destacados" aria-label="Ver todos los miembros destacados"></button>
       </section>
@@ -363,7 +417,8 @@
           <label>Contraseña<input name="password" type="password" required minlength="8" autocomplete="current-password" /></label>
           <button class="primary-action" id="authSubmit" type="submit">Entrar</button>
         </form>
-        <div class="dialog-tabs"><button type="button" id="googleLogin">Continuar con Google</button><button type="button" id="facebookLogin">Continuar con Facebook</button></div>
+        <div class="dialog-tabs"><button class="social-provider" type="button" id="googleLogin">Continuar con Google</button><button class="social-provider" type="button" id="facebookLogin">Continuar con Facebook</button></div>
+        <p id="socialAuthNote" class="dialog-note" hidden>Google y Facebook estarán disponibles próximamente. Mientras tanto puedes entrar con correo y contraseña.</p>
         <button type="button" id="forgotPassword">He olvidado mi contraseña</button>
         <p class="dialog-note">Las cuentas normales pueden usar la comunidad. Para aparecer como miembro de La Banda hace falta una invitación.</p>
         <div class="dialog-actions"><button class="close-button" data-close="authDialog" type="button">Cerrar</button></div>

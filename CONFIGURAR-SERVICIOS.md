@@ -1,25 +1,26 @@
-# Activar las cuentas, miembros, vídeos y chat de La Banda
+# Servicios de La Banda
 
-La web ya incluye las pantallas para registro e inicio de sesión, perfiles separados de usuarios y miembros, clave de invitación, enlaces de Twitch/YouTube/TikTok, vídeos por miembro y chat con reacciones. Para que las cuentas y publicaciones se compartan entre visitantes, hay que conectar una base de datos de Supabase.
+## Estado actual
 
-## Pasos de activación
+- Supabase está conectado al dominio `https://la-banda-clan.github.io/`.
+- Las tablas, permisos y almacenamiento de vídeos ya están creados.
+- El registro con correo y contraseña está habilitado.
+- La función de invitación está desplegada y el secreto `CLAN_INVITE_CODE` está guardado en Supabase.
+- Google y Facebook quedan desactivados hasta configurar las credenciales OAuth de esas plataformas. Sus botones aparecen inactivos mientras tanto.
+- Las cifras de miembros y vídeos salen de Supabase. «Seguidores» cuenta las cuentas que pulsan el corazón para seguir al clan dentro de la web.
+- El encabezado muestra la cuenta que ha iniciado sesión; no contiene un jugador de ejemplo ni un número de avisos inventado.
+- La versión nueva todavía debe publicarse desde la rama `features/member-media` del repositorio.
 
-1. Crear un proyecto de Supabase y ejecutar `supabase/schema.sql` en **SQL Editor**.
-2. En **Authentication → URL Configuration**, poner `https://la-banda-clan.github.io/` como URL del sitio y añadir esa dirección como redirección permitida.
-3. En **Authentication → Providers**, activar correo y contraseña. Para Google y Facebook, introducir las credenciales OAuth de sus respectivas consolas de desarrollador y registrar la URL callback que indique Supabase.
-4. Desplegar `supabase/functions/redeem-clan-invite/index.ts` como Edge Function `redeem-clan-invite`.
-5. Guardar una clave privada para miembros como secreto `CLAN_INVITE_CODE` de la función. Esa clave se entrega a los miembros y nunca se escribe en la web.
-6. Copiar el Project URL y la clave pública `anon`/`publishable` en `config.js`. La clave `service_role` no debe incluirse en la web ni en GitHub.
-7. Publicar `index.html`, `app.js`, `config.js`, `la-banda-original.jpg` y la carpeta `supabase` en el repositorio de GitHub Pages.
+## Acceso de miembros
 
-## Qué hace cada parte
+Cada persona crea primero una cuenta normal. Para pasar a miembro, abre «Unirse al clan» e introduce la clave de invitación que el administrador haya elegido. Esa clave se guarda como secreto de Supabase y no se incluye aquí ni en la web. Supabase no permite recuperar el valor después de guardarlo, así que el administrador debe conservar una copia privada. Cualquier cuenta registrada puede pulsar el corazón del panel de estadísticas para seguir o dejar de seguir al clan.
 
-- Una cuenta nueva comienza como **Usuario**. Solo la función privada que acepta la clave cambia su rol a **Miembro de La Banda**.
-- Cada miembro puede guardar su nombre, sus propios enlaces y subir o enlazar vídeos. La web muestra el contenido bajo el perfil de su autor.
-- El chat y sus reacciones se guardan en la base de datos y se actualizan para quienes estén conectados.
-- Los archivos MP4/WebM se limitan a 50 MB. Para vídeos mayores, se puede pegar un enlace externo.
-- Los archivos subidos al bucket son públicos para que se puedan reproducir en el sitio; solo el miembro propietario puede añadir o borrar archivos de su carpeta.
+## Google y Facebook
 
-## Inicio de sesión social
+Cada proveedor necesita un identificador y una clave OAuth creados en la consola de desarrolladores correspondiente. Se configuran en **Authentication → Providers** dentro de Supabase. Google y Facebook deben permitir el callback que muestra Supabase. No publiques las claves privadas en GitHub ni las compartas en el chat.
 
-Google y Facebook necesitan credenciales creadas por el propietario de cada aplicación en sus consolas OAuth. Facebook puede requerir pasar la aplicación a modo Live y completar su revisión antes de aceptar registros del público. No se deben compartir contraseñas ni claves privadas en el chat.
+## Vídeos y chat
+
+Los miembros pueden subir MP4 o WebM de hasta 50 MB, o pegar un enlace HTTPS. Los archivos subidos al bucket son públicos para que se reproduzcan en el sitio; cada miembro solo puede añadir o borrar contenido de su carpeta. El chat compartido y las reacciones usan la base de datos en tiempo real de Supabase.
+
+La clave `publishable` de `config.js` es pública y está limitada por las políticas RLS. Nunca pongas una clave `secret` o `service_role` en `config.js`, en el HTML ni en GitHub.

@@ -10,6 +10,7 @@
   let authMode = "login";
   let communityMode = "members";
   let chatChannel = null;
+  let isFollowingClan = false;
 
   function notice(message) {
     toast.textContent = message;
@@ -128,6 +129,15 @@
     const { error } = await db.auth.signInWithOAuth({ provider, options: { redirectTo: window.location.href.split("#")[0] } });
     if (error) notice(error.message);
   }
+  const socialProviders = { google: "Google", facebook: "Facebook" };
+  for (const [provider, label] of Object.entries(socialProviders)) {
+    const enabled = config.socialProviders?.[provider] === true;
+    const button = $(`#${provider}Login`);
+    button.disabled = !enabled;
+    button.title = enabled ? `Continuar con ${label}` : `${label} estará disponible próximamente`;
+  }
+  const socialAuthPending = Object.keys(socialProviders).some((provider) => config.socialProviders?.[provider] !== true);
+  $("#socialAuthNote").hidden = !socialAuthPending;
   $("#googleLogin").addEventListener("click", () => socialLogin("google"));
   $("#facebookLogin").addEventListener("click", () => socialLogin("facebook"));
   $("#forgotPassword").addEventListener("click", async () => {
@@ -219,17 +229,24 @@
       }
       event.currentTarget.reset();
       notice("Vídeo publicado en tu perfil de miembro.");
-      await Promise.all([loadMyContent(), loadVideos()]);
+      await Promise.all([loadMyContent(), loadVideos(), loadStats()]);
     } catch (error) { notice(error.message || "No se pudo publicar el vídeo."); }
     finally { button.disabled = false; }
   });
 
   function fillMemberForms() {
     const isMember = profile?.role === "member";
+    const accountName = user ? (profile?.display_name || user.email?.split("@")[0] || "Usuario") : "Iniciar sesión";
+    $("#headerProfileName").textContent = accountName;
+    $("#headerAvatarInitial").textContent = user ? accountName.slice(0, 1).toLocaleUpperCase("es") : "↗";
+    $("#notificationButton").hidden = !user;
+    $("#headerProfileButton").setAttribute("aria-label", user ? `Perfil de ${accountName}` : "Iniciar sesión");
     $("#memberStatus").textContent = !user ? "Inicia sesión con tu cuenta para continuar." : isMember ? `Sesión: ${profile.display_name} · Miembro de La Banda` : `Sesión: ${profile?.display_name || user.email} · Usuario normal. Usa una clave para activar el perfil de miembro.`;
     ["#profileForm", "#linksForm", "#videoForm", "#myContent", "#inviteForm"].forEach((selector) => { $(selector).hidden = selector === "#inviteForm" ? isMember : !isMember; });
     if (profile?.display_name) $("#profileForm [name=display_name]").value = profile.display_name;
   }
+  $("#headerProfileButton").addEventListener("click", () => user ? openMemberArea() : openAuth());
+  $("#notificationButton").addEventListener("click", () => info("Notificaciones", "Aún no tienes notificaciones nuevas."));
 
   async function loadMyContent() {
     const list = $("#myContent");
@@ -260,7 +277,7 @@
     const { error } = await db.from("member_videos").delete().eq("id", item.id);
     if (error) return notice(error.message);
     notice("Vídeo eliminado.");
-    await Promise.all([loadMyContent(), loadVideos()]);
+    await Promise.all([loadMyContent(), loadVideos(), loadStats()]);
   }
 
   async function loadVideos() {
@@ -284,6 +301,67 @@
       grid.append(slot);
     }
   }
+
+  function formatStat(value) {
+    const count = Number(value);
+    if (!Number.isFinite(count)) return "—";
+    if (count >= 10000) return `${(count / 1000).toFixed(count >= 100000 ? 0 : 1)}K`;
+    return count.toLocaleString("es-ES");
+  }
+
+  async function loadStats() {
+    const memberStat = $("#membersStat");
+    const videoStat = $("#videosStat");
+    const followerStat = $("#followersStat");
+    if (!db) {
+      memberStat.textContent = "—";
+      videoStat.textContent = "—";
+      followerStat.textContent = "—";
+      return;
+    }
+    const [members, videos, followers] = await Promise.all([
+      db.from("profiles").select("id", { count: "exact", head: true }).eq("role", "member"),
+      db.from("member_videos").select("id", { count: "exact", head: true }),
+      db.from("clan_followers").select("user_id", { count: "exact", head: true })
+    ]);
+    memberStat.textContent = members.error ? "—" : formatStat(members.count);
+    videoStat.textContent = videos.error ? "—" : formatStat(videos.count);
+    followerStat.textContent = followers.error ? "—" : formatStat(followers.count);
+  }
+
+  function updateFollowButton() {
+    const button = $("#followClanButton");
+    button.setAttribute("aria-pressed", String(isFollowingClan));
+    button.setAttribute("aria-label", isFollowingClan ? "Dejar de seguir a La Banda" : "Seguir a La Banda");
+    button.title = isFollowingClan ? "Dejar de seguir a La Banda" : "Seguir a La Banda";
+  }
+
+  async function loadFollowStatus() {
+    if (!db || !user) {
+      isFollowingClan = false;
+      updateFollowButton();
+      return;
+    }
+    const { data, error } = await db.from("clan_followers").select("user_id").eq("user_id", user.id).maybeSingle();
+    if (error) return;
+    isFollowingClan = Boolean(data);
+    updateFollowButton();
+  }
+
+  async function toggleClanFollow() {
+    if (!requireBackend()) return;
+    if (!user) {
+      openAuth();
+      return notice("Inicia sesión para seguir a La Banda.");
+    }
+    const result = isFollowingClan
+      ? await db.from("clan_followers").delete().eq("user_id", user.id)
+      : await db.from("clan_followers").insert({ user_id: user.id });
+    if (result.error) return notice(result.error.message);
+    await Promise.all([loadFollowStatus(), loadStats()]);
+    notice(isFollowingClan ? "Ahora sigues a La Banda." : "Has dejado de seguir a La Banda.");
+  }
+  $("#followClanButton").addEventListener("click", toggleClanFollow);
 
   async function openMemberLinks(platform) {
     if (!requireBackend()) return;
@@ -358,11 +436,11 @@
   }
 
   async function refreshIdentity() {
-    if (!db || !user) { profile = null; fillMemberForms(); return; }
+    if (!db || !user) { profile = null; fillMemberForms(); await loadFollowStatus(); return; }
     const { data } = await db.from("profiles").select("id,display_name,role").eq("id", user.id).maybeSingle();
     profile = data || null;
     fillMemberForms();
-    await loadCommunity("members");
+    await Promise.all([loadCommunity("members"), loadStats(), loadFollowStatus()]);
   }
 
   async function loadCommunity(mode = "members") {
@@ -450,7 +528,7 @@
 
   async function init() {
     setAuthMode("login");
-    await loadVideos();
+    await Promise.all([loadVideos(), loadStats()]);
     if (!backendReady) {
       renderMembers([]);
       $("#chatMessages").replaceChildren();
@@ -460,16 +538,19 @@
     const { data: sessionData } = await db.auth.getSession();
     user = sessionData.session?.user || null;
     await refreshIdentity();
-    await Promise.all([loadCommunity("members"), loadChat()]);
+    await Promise.all([loadCommunity("members"), loadChat(), loadStats()]);
     chatChannel = db.channel("la-banda-live-chat")
       .on("postgres_changes", { event: "*", schema: "public", table: "chat_messages" }, loadChat)
       .on("postgres_changes", { event: "*", schema: "public", table: "chat_reactions" }, loadChat)
+      .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, () => { loadCommunity("members"); loadStats(); })
+      .on("postgres_changes", { event: "*", schema: "public", table: "member_videos" }, () => { loadVideos(); loadStats(); })
+      .on("postgres_changes", { event: "*", schema: "public", table: "clan_followers" }, () => { loadStats(); loadFollowStatus(); })
       .subscribe();
     db.auth.onAuthStateChange((_event, session) => {
       user = session?.user || null;
       setTimeout(async () => {
         await refreshIdentity();
-        await Promise.all([loadChat(), loadVideos()]);
+        await Promise.all([loadChat(), loadVideos(), loadStats()]);
       }, 0);
     });
   }

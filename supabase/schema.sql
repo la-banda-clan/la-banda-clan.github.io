@@ -169,3 +169,13 @@ do $$ begin
   alter publication supabase_realtime add table public.chat_reactions;
 exception when duplicate_object then null;
 end $$;
+
+
+-- Permisos de tabla para la web; RLS sigue aplicándose a cada consulta.
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles, public.member_links, public.member_videos, public.chat_messages, public.chat_reactions to anon, authenticated;
+grant update on public.profiles to authenticated;
+grant insert, update, delete on public.member_links to authenticated;
+grant insert, delete on public.member_videos to authenticated;
+grant insert, delete on public.chat_messages to authenticated;
+grant insert, delete on public.chat_reactions to authenticated;

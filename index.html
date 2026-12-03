@@ -219,6 +219,14 @@
       .header-profile-name {
         overflow: hidden; color: #f5f7fb; font-size: 0.75cqw; text-overflow: ellipsis; white-space: nowrap;
       }
+      .members-nav {
+        position: absolute; z-index: 3; left: 62.25%; top: 1.25%; width: 6.35%; height: 5.1%;
+        display: flex; align-items: center; justify-content: center; gap: 0.32cqw;
+        padding: 0; border: 0; color: #f5f7fb; background: transparent;
+        cursor: pointer; font: 700 0.78cqw Arial, sans-serif; white-space: nowrap;
+      }
+      .members-nav svg { width: 1.05cqw; height: 1.05cqw; fill: currentColor; flex: 0 0 auto; }
+      .members-nav:hover { color: #ffd02a; }
       .register-trigger {
         position: absolute; left: 50%; top: 91.4%; transform: translate(-50%, -50%);
         padding: 0.35cqw 0.7cqw; border: 1px solid #617998; border-radius: 0.4cqw;
@@ -347,6 +355,10 @@
         <button class="hotspot" style="--x:43.7%;--y:1.55%;--w:5.2%;--h:4.7%" data-page="Perfil" aria-label="Perfil"></button>
         <button class="hotspot" style="--x:49.9%;--y:1.55%;--w:5.2%;--h:4.7%" data-page="Foro" aria-label="Foro"></button>
         <button class="hotspot" style="--x:56.2%;--y:1.55%;--w:6%;--h:4.7%" data-page="Ranking" aria-label="Ranking"></button>
+        <button class="members-nav" id="membersNavButton" type="button" aria-label="Miembros">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 11a3 3 0 1 0-2.7-4.3A4 4 0 0 1 16 11Zm-8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0 2c-2.7 0-6 1.3-6 3v2h12v-2c0-1.7-3.3-3-6-3Zm8 .1c-.4 0-.8 0-1.2.1 1.2.8 2.2 1.8 2.2 2.8v2h5v-2c0-1.7-3.3-2.9-6-2.9Z"/></svg>
+          <span>Miembros</span>
+        </button>
 
         <form class="search-form" id="searchForm" role="search">
           <label class="sr-only" for="playerSearch">Buscar jugadores</label>
@@ -359,9 +371,9 @@
           <button class="header-notifications" id="notificationButton" type="button" aria-label="Notificaciones" title="Notificaciones" hidden>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.2 2.2 0 0 0 2.18-2h-4.36A2.2 2.2 0 0 0 12 22Zm7-5-1.8-2.1V10a5.2 5.2 0 0 0-4.2-5.1V4a1 1 0 0 0-2 0v.9A5.2 5.2 0 0 0 6.8 10v4.9L5 17v1h14v-1Z"/></svg>
           </button>
-          <button class="header-profile" id="headerProfileButton" type="button" aria-label="Iniciar sesión">
+          <button class="header-profile" id="headerProfileButton" type="button" aria-label="Crear cuenta">
             <span class="header-avatar" id="headerAvatarInitial" aria-hidden="true">↗</span>
-            <span class="header-profile-name" id="headerProfileName">Iniciar sesión</span>
+            <span class="header-profile-name" id="headerProfileName">Crear cuenta</span>
           </button>
         </div>
 
@@ -395,7 +407,7 @@
           <output id="followersStat" aria-label="Seguidores">—</output>
         </div>
         <button class="follow-clan-button" id="followClanButton" type="button" aria-label="Seguir a La Banda" aria-pressed="false" title="Seguir a La Banda"></button>
-        <button class="register-trigger" id="registerTrigger" type="button">Acceder / registrarme</button>
+        <button class="register-trigger" id="registerTrigger" type="button">Crear cuenta</button>
         <button class="hotspot" style="--x:62.6%;--y:79.4%;--w:5.5%;--h:3.2%" data-page="Miembros destacados" aria-label="Ver todos los miembros destacados"></button>
       </section>
     </main>
@@ -414,10 +426,7 @@
       <div class="dialog-content">
         <p class="dialog-kicker">La Banda · Battlefield 6</p>
         <h1 id="authTitle">Accede a La Banda</h1>
-        <div class="dialog-tabs" role="tablist" aria-label="Acceso">
-          <button type="button" data-auth-mode="login" aria-selected="true">Entrar</button>
-          <button type="button" data-auth-mode="signup" aria-selected="false">Crear cuenta</button>
-        </div>
+        <button type="button" id="authSwitchButton" class="dialog-note auth-switch-button">¿No tienes cuenta? Crear cuenta</button>
         <form id="authForm">
           <label id="displayNameRow" hidden>Nombre que se verá en la web<input name="display_name" minlength="2" maxlength="32" autocomplete="nickname" /></label>
           <label>Correo electrónico<input name="email" type="email" required autocomplete="email" /></label>

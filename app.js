@@ -8,6 +8,7 @@
   let user = null;
   let profile = null;
   let authMode = "login";
+  let authContext = "members";
   let communityMode = "members";
   let chatChannel = null;
   let isFollowingClan = false;
@@ -31,7 +32,9 @@
     return false;
   }
 
-  function openAuth() {
+  function openAuth(mode = "login", context = "members") {
+    authContext = context;
+    setAuthMode(mode);
     $("#authDialog").showModal();
   }
 
@@ -49,13 +52,12 @@
   function setAuthMode(mode) {
     authMode = mode;
     const signup = mode === "signup";
-    $("#authTitle").textContent = signup ? "Crear una cuenta" : "Accede a La Banda";
+    $("#authTitle").textContent = signup ? "Crear una cuenta" : authContext === "members" ? "Acceso de miembros" : "Accede a La Banda";
     $("#authSubmit").textContent = signup ? "Crear cuenta" : "Entrar";
     $("#displayNameRow").hidden = !signup;
     $("#authForm [name=password]").autocomplete = signup ? "new-password" : "current-password";
-    document.querySelectorAll("[data-auth-mode]").forEach((button) => {
-      button.setAttribute("aria-selected", String(button.dataset.authMode === mode));
-    });
+    $("#authSwitchButton").hidden = authContext === "account";
+    $("#authSwitchButton").textContent = signup ? "Ya tienes cuenta? Iniciar sesión" : "¿No tienes cuenta? Crear cuenta";
   }
 
   document.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", () => $(`#${button.dataset.close}`).close()));
@@ -64,11 +66,14 @@
   ["#authDialog", "#memberDialog", "#communityDialog", "#publicMemberDialog", "#linksDialog", "#infoDialog"].forEach((selector) => {
     $(selector).addEventListener("click", (event) => { if (event.target === event.currentTarget) event.currentTarget.close(); });
   });
-  $("#registerTrigger").addEventListener("click", openAuth);
-  document.querySelectorAll("[data-auth-mode]").forEach((button) => button.addEventListener("click", () => setAuthMode(button.dataset.authMode)));
+  $("#registerTrigger").addEventListener("click", () => openAuth("signup", "account"));
+  $("#membersNavButton").addEventListener("click", openMemberArea);
+  $("#authSwitchButton").addEventListener("click", () => setAuthMode(authMode === "signup" ? "login" : "signup"));
+  $("#headerProfileButton").addEventListener("click", () => user ? openMemberArea() : openAuth("signup", "account"));
 
   document.querySelectorAll("[data-page]").forEach((button) => button.addEventListener("click", () => {
     const page = button.dataset.page;
+    if (page === "Miembros") return openMemberArea();
     if (page === "Unirse al clan") return openMemberArea();
     if (["Clan", "Miembros destacados", "Usuarios", "Comunidad"].includes(page)) return openCommunity(page === "Usuarios" ? "users" : "members");
     if (page === "Perfil") return user ? openMemberArea() : openAuth();
@@ -236,16 +241,15 @@
 
   function fillMemberForms() {
     const isMember = profile?.role === "member";
-    const accountName = user ? (profile?.display_name || user.email?.split("@")[0] || "Usuario") : "Iniciar sesión";
+    const accountName = user ? (profile?.display_name || user.email?.split("@")[0] || "Usuario") : "Crear cuenta";
     $("#headerProfileName").textContent = accountName;
     $("#headerAvatarInitial").textContent = user ? accountName.slice(0, 1).toLocaleUpperCase("es") : "↗";
     $("#notificationButton").hidden = !user;
-    $("#headerProfileButton").setAttribute("aria-label", user ? `Perfil de ${accountName}` : "Iniciar sesión");
+    $("#headerProfileButton").setAttribute("aria-label", user ? `Perfil de ${accountName}` : "Crear cuenta");
     $("#memberStatus").textContent = !user ? "Inicia sesión con tu cuenta para continuar." : isMember ? `Sesión: ${profile.display_name} · Miembro de La Banda` : `Sesión: ${profile?.display_name || user.email} · Usuario normal. Usa una clave para activar el perfil de miembro.`;
     ["#profileForm", "#linksForm", "#videoForm", "#myContent", "#inviteForm"].forEach((selector) => { $(selector).hidden = selector === "#inviteForm" ? isMember : !isMember; });
     if (profile?.display_name) $("#profileForm [name=display_name]").value = profile.display_name;
   }
-  $("#headerProfileButton").addEventListener("click", () => user ? openMemberArea() : openAuth());
   $("#notificationButton").addEventListener("click", () => info("Notificaciones", "Aún no tienes notificaciones nuevas."));
 
   async function loadMyContent() {

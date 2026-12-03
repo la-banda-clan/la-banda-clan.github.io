@@ -1,9 +1,5 @@
-/*
- * Configuración pública del servicio de La Banda.
- * Sustituye estos valores por Project URL y publishable/anon key del proyecto.
- * La clave service_role y la clave de invitación nunca deben ir aquí.
- */
+/* Public Supabase client settings; secret keys are never placed here. */
 window.LA_BANDA_CONFIG = {
-  supabaseUrl: "",
-  supabaseAnonKey: ""
+  supabaseUrl: "https://gpyullzjlvatupqxgqkv.supabase.co",
+  supabaseAnonKey: "sb_publishable_lh-AGYNPF9edVj7jQvhHcQ__qQfEYou"
 };

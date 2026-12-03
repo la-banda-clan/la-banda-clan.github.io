@@ -60,18 +60,24 @@
         box-shadow: none;
       }
       .search-form input {
+        position: relative; z-index: 1;
         width: 89%;
         height: 100%;
         padding: 0 2.45cqw 0 0.85cqw;
         border: 0;
         outline: 0;
         color: #f5f7fb;
-        background: #060b16;
+        background: transparent;
         font: 0.76cqw Arial, sans-serif;
       }
       .search-form input::placeholder { color: #a4a9b5; opacity: 1; }
+      .search-text-mask {
+        position: absolute; z-index: 0; left: 0.4%; top: 10%; width: 87%; height: 80%;
+        border-radius: 0.55cqw; background: #060b16; pointer-events: none;
+      }
       .search-submit {
         position: absolute;
+        z-index: 2;
         right: 0;
         top: 0;
         width: 2.25cqw;
@@ -161,6 +167,7 @@
       .member-chip {
         width: 18%; min-width: 0; color: #dce5f4; text-align: center;
         font-size: 0.72cqw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        border: 0; padding: 0; background: transparent; font-family: inherit;
       }
       .member-chip b {
         width: 4.5cqw; height: 4.5cqw; margin: 0 auto 0.3cqw;
@@ -168,6 +175,44 @@
         color: #fff; background: #142a47; font-size: 1.5cqw;
       }
       .member-empty { color: #aab8ca; font-size: 0.85cqw; text-align: center; }
+      .clan-stat-values {
+        position: absolute; z-index: 3; left: 71.9%; top: 88.25%; width: 26.1%; height: 3.45%;
+        display: grid; grid-template-columns: repeat(3, 1fr); align-items: center;
+        color: #f5f7fb; text-align: center; pointer-events: none;
+      }
+      .clan-stat-values output {
+        height: 100%; margin: 0 6%; display: grid; place-items: center;
+        border-radius: 3px; background: rgb(7 17 31 / 98%);
+        color: #f5f7fb; font-size: 1.55cqw; font-weight: 700; line-height: 1;
+        text-shadow: 0 1px 2px #000; white-space: nowrap;
+      }
+      .follow-clan-button {
+        position: absolute; z-index: 4; left: 92.2%; top: 83.3%; width: 3%; height: 4.7%;
+        padding: 0; border: 0; border-radius: 50%; color: transparent;
+        background: transparent; cursor: pointer;
+      }
+      .follow-clan-button:focus-visible { outline: 2px solid #67c7ff; outline-offset: 1px; }
+      .header-account-overlay {
+        position: absolute; z-index: 5; left: 85.3%; top: 0; width: 14.7%; height: 6.8%;
+        display: flex; align-items: center; justify-content: flex-end; gap: 0.45cqw;
+        padding: 0 1.2% 0 0.7%; background: rgb(3 8 18 / 98%);
+      }
+      .header-notifications, .header-profile {
+        display: flex; align-items: center; justify-content: center; border: 0;
+        color: #f5f7fb; background: transparent; cursor: pointer;
+      }
+      .header-notifications { width: 2.25cqw; height: 2.5cqw; padding: 0; }
+      .header-notifications[hidden] { display: none; }
+      .header-notifications svg { width: 1.45cqw; height: 1.45cqw; fill: currentColor; }
+      .header-profile { min-width: 0; max-width: 10cqw; gap: 0.45cqw; padding: 0.15cqw; }
+      .header-avatar {
+        flex: 0 0 auto; width: 2.05cqw; height: 2.05cqw; display: grid; place-items: center;
+        border: 1px solid #71829a; border-radius: 50%; color: #fff; background: #263b55;
+        font-size: 0.85cqw; font-weight: 700;
+      }
+      .header-profile-name {
+        overflow: hidden; color: #f5f7fb; font-size: 0.75cqw; text-overflow: ellipsis; white-space: nowrap;
+      }
       .register-trigger {
         position: absolute; left: 50%; top: 91.4%; transform: translate(-50%, -50%);
         padding: 0.35cqw 0.7cqw; border: 1px solid #617998; border-radius: 0.4cqw;
@@ -176,6 +221,39 @@
       .member-dialog form { display: grid; gap: 10px; }
       .member-dialog label { display: grid; gap: 5px; color: #dce5f4; font-size: 13px; }
       .member-dialog input { padding: 10px; border: 1px solid #40536c; border-radius: 8px; color: white; background: #0a1424; font: inherit; }
+      .member-surface { z-index: 2; pointer-events: auto; }
+      .member-chip { cursor: pointer; }
+      .member-chip:hover b { border-color: #ffd22c; }
+      .video-placeholders { z-index: 1; pointer-events: auto; }
+      .video-placeholder { overflow: hidden; position: relative; display: grid; place-items: center; }
+      .video-placeholder video { width: 100%; height: 100%; object-fit: cover; background: #07101e; }
+      .video-placeholder a { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; background: rgb(3 8 17 / 25%); text-decoration: none; font-size: 2cqw; }
+      .video-caption { position:absolute; z-index:2; left:3%; top:3%; max-width:94%; padding:.2cqw .35cqw; overflow:hidden; border-radius:.25cqw; color:white; background:rgb(0 0 0 / 78%); font-size:.62cqw; text-overflow:ellipsis; white-space:nowrap; pointer-events:none; }
+      .chat-clear { z-index: 1; }
+      .chat-message-list { position:absolute; z-index:2; left:50.55%; top:47.2%; width:24.3%; height:23.1%; display:flex; flex-direction:column; justify-content:flex-end; gap:.3cqw; overflow:auto; padding:.3cqw; color:#e8edf7; }
+      .chat-row { display:flex; align-items:center; gap:.25cqw; min-height:1.55cqw; padding:.16cqw .4cqw; border-radius:.3cqw; background:rgb(7 20 38 / 94%); font-size:.8cqw; }
+      .chat-row strong { color:#67c7ff; }
+      .chat-row .reactions { margin-left:auto; display:flex; gap:.2cqw; }
+      .chat-row button { padding:0 .2cqw; border:0; color:#ffd44f; background:transparent; cursor:pointer; font-size:.75cqw; }
+      .dialog-content form { display:grid; gap:10px; margin-top:14px; }
+      .dialog-content label { display:grid; gap:5px; color:#dce5f4; font-size:13px; }
+      .dialog-content input, .dialog-content textarea, .dialog-content select { width:100%; padding:10px; border:1px solid #40536c; border-radius:8px; color:white; background:#0a1424; font:inherit; }
+      .dialog-content textarea { min-height:76px; resize:vertical; }
+      .dialog-content button:not(.close-button), .action-button { padding:10px 14px; border:1px solid #47698e; border-radius:8px; color:white; background:#12335b; cursor:pointer; font:inherit; }
+      .dialog-content button:disabled { opacity:.55; cursor:wait; }
+      .dialog-note { margin-top:12px !important; color:#9fb0c6 !important; font-size:13px; }
+      .dialog-tabs { display:flex; gap:8px; margin:16px 0; }
+      .dialog-content .social-provider:disabled { cursor:not-allowed; }
+      .dialog-tabs button[aria-selected="true"] { border-color:#ffd02a; background:#18365b; }
+      .content-list { display:grid; gap:8px; margin-top:14px; }
+      .content-item { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px; border:1px solid #293f5d; border-radius:8px; background:#0b1728; }
+      .content-item a { color:#83caff; overflow-wrap:anywhere; }
+      .content-item small { display:block; color:#9fb0c6; }
+      .content-item video { display:block; max-width:100%; max-height:240px; margin-top:8px; }
+      .community-list { max-height:50vh; overflow:auto; display:grid; gap:8px; }
+      .community-person { display:flex; align-items:center; gap:10px; padding:8px; border-bottom:1px solid #263a54; }
+      .community-person b { display:grid; place-items:center; width:34px; height:34px; border:1px solid #4d83bb; border-radius:50%; background:#152c49; }
+      .primary-action { color:#101827 !important; background:#ffc21a !important; border-color:#ffdc5a !important; font-weight:700; }
       .video-placeholders[hidden] { display: none; }
       .emoji-button {
         position: absolute;
@@ -266,11 +344,19 @@
 
         <form class="search-form" id="searchForm" role="search">
           <label class="sr-only" for="playerSearch">Buscar jugadores</label>
+          <span class="search-text-mask" aria-hidden="true"></span>
           <input id="playerSearch" name="q" type="search" placeholder="Buscar jugadores..." autocomplete="off" />
           <button class="search-submit" type="submit" aria-label="Buscar">⌕</button>
         </form>
-        <button class="hotspot" style="--x:86.2%;--y:1.4%;--w:3.1%;--h:4.8%" data-page="Notificaciones" aria-label="Notificaciones: 3 nuevas"></button>
-        <button class="hotspot" style="--x:89.2%;--y:1.2%;--w:10.4%;--h:5.2%" data-page="Perfil" aria-label="Perfil de Jugador Pro"></button>
+        <div class="header-account-overlay" aria-label="Tu cuenta">
+          <button class="header-notifications" id="notificationButton" type="button" aria-label="Notificaciones" title="Notificaciones" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22a2.2 2.2 0 0 0 2.18-2h-4.36A2.2 2.2 0 0 0 12 22Zm7-5-1.8-2.1V10a5.2 5.2 0 0 0-4.2-5.1V4a1 1 0 0 0-2 0v.9A5.2 5.2 0 0 0 6.8 10v4.9L5 17v1h14v-1Z"/></svg>
+          </button>
+          <button class="header-profile" id="headerProfileButton" type="button" aria-label="Iniciar sesión">
+            <span class="header-avatar" id="headerAvatarInitial" aria-hidden="true">↗</span>
+            <span class="header-profile-name" id="headerProfileName">Iniciar sesión</span>
+          </button>
+        </div>
 
         <button class="hotspot" style="--x:1.5%;--y:42.2%;--w:47.4%;--h:34.2%" data-page="Directo en vivo" aria-label="Abrir el directo en vivo"></button>
         <button class="hotspot" style="--x:49.7%;--y:42.2%;--w:26.3%;--h:28.2%" data-page="Chat en directo" aria-label="Información del chat en directo"></button>
@@ -284,7 +370,7 @@
         <div class="emoji-picker" id="emojiPicker" aria-label="Elige una reacción">
           <button type="button">🙂</button><button type="button">😂</button><button type="button">❤️</button><button type="button">👍</button><button type="button">🔥</button><button type="button">👏</button>
         </div>
-        <div class="chat-new-message" id="chatNewMessage" aria-live="polite" hidden></div>
+        <div class="chat-message-list" id="chatMessages" aria-live="polite"></div>
 
         <button class="hotspot" style="--x:76.7%;--y:42.2%;--w:21.5%;--h:34.2%" data-page="Nuestro clan" aria-label="Información de nuestro clan"></button>
         <button class="hotspot" style="--x:77.3%;--y:60.2%;--w:19.8%;--h:4.3%" data-page="Unirse al clan" aria-label="Unirse al clan"></button>
@@ -292,19 +378,17 @@
         <button class="hotspot" style="--x:84.1%;--y:69.3%;--w:6.5%;--h:5.5%" data-channel="YouTube" aria-label="YouTube"></button>
         <button class="hotspot" style="--x:90.7%;--y:69.3%;--w:6.7%;--h:5.5%" data-channel="TikTok" aria-label="TikTok"></button>
 
-        <button class="hotspot" style="--x:1.8%;--y:82.6%;--w:11.2%;--h:12.4%" data-video="Batalla en la ciudad" aria-label="Ver vídeo: Batalla en la ciudad"></button>
-        <button class="hotspot" style="--x:13.6%;--y:82.6%;--w:11%;--h:12.4%" data-video="Avance por el bosque" aria-label="Ver vídeo: Avance por el bosque"></button>
-        <button class="hotspot" style="--x:25.3%;--y:82.6%;--w:11.2%;--h:12.4%" data-video="Combate en el desierto" aria-label="Ver vídeo: Combate en el desierto"></button>
-        <div class="video-placeholders" aria-hidden="true"><div class="video-placeholder"></div><div class="video-placeholder"></div><div class="video-placeholder"></div></div>
+        <div class="video-placeholders" id="videoGrid"><div class="video-placeholder"></div><div class="video-placeholder"></div><div class="video-placeholder"></div></div>
         <button class="hotspot" style="--x:29.9%;--y:79.4%;--w:6.4%;--h:3.2%" data-page="Todos los vídeos" aria-label="Ver todos los vídeos"></button>
 
-        <button class="hotspot" style="--x:38.8%;--y:82.8%;--w:5.5%;--h:11%" data-member="Líder del clan" aria-label="Perfil: líder del clan"></button>
-        <button class="hotspot" style="--x:45.3%;--y:82.8%;--w:5.5%;--h:11%" data-member="CarlosBF6" aria-label="Perfil: CarlosBF6"></button>
-        <button class="hotspot" style="--x:51.8%;--y:82.8%;--w:5.5%;--h:11%" data-member="Fenix18" aria-label="Perfil: Fenix18"></button>
-        <button class="hotspot" style="--x:58.3%;--y:82.8%;--w:5.5%;--h:11%" data-member="AlexGamer" aria-label="Perfil: AlexGamer"></button>
-        <button class="hotspot" style="--x:64.8%;--y:82.8%;--w:5.5%;--h:11%" data-member="Jugador Pro" aria-label="Perfil: Jugador Pro"></button>
         <div class="member-surface" id="memberSurface" aria-live="polite"><span class="member-empty">Aún no hay miembros registrados</span></div>
-        <button class="register-trigger" id="registerTrigger" type="button">Registrarme</button>
+        <div class="clan-stat-values" role="group" aria-label="Estadísticas reales del clan">
+          <output id="membersStat" aria-label="Miembros">—</output>
+          <output id="videosStat" aria-label="Vídeos">—</output>
+          <output id="followersStat" aria-label="Seguidores">—</output>
+        </div>
+        <button class="follow-clan-button" id="followClanButton" type="button" aria-label="Seguir a La Banda" aria-pressed="false" title="Seguir a La Banda"></button>
+        <button class="register-trigger" id="registerTrigger" type="button">Acceder / registrarme</button>
         <button class="hotspot" style="--x:62.6%;--y:79.4%;--w:5.5%;--h:3.2%" data-page="Miembros destacados" aria-label="Ver todos los miembros destacados"></button>
       </section>
     </main>
@@ -319,214 +403,80 @@
         </div>
       </div>
     </dialog>
-    <dialog class="dialog member-dialog" id="memberDialog">
+    <dialog class="dialog" id="authDialog">
       <div class="dialog-content">
         <p class="dialog-kicker">La Banda · Battlefield 6</p>
-        <h1>Regístrate como miembro</h1>
-        <p style="margin-bottom:16px">Añade tu nombre y tus enlaces públicos para aparecer en miembros destacados.</p>
-        <form id="memberForm">
-          <label>Nombre del clan<input name="name" required maxlength="24" autocomplete="nickname" /></label>
-          <label>Twitch (opcional)<input name="twitch" type="url" placeholder="https://twitch.tv/tu-canal" /></label>
-          <label>YouTube (opcional)<input name="youtube" type="url" placeholder="https://youtube.com/@tu-canal" /></label>
-          <label>TikTok (opcional)<input name="tiktok" type="url" placeholder="https://tiktok.com/@tu-cuenta" /></label>
-          <div class="dialog-actions"><button class="close-button" type="submit">Guardar en este navegador</button></div>
+        <h1 id="authTitle">Accede a La Banda</h1>
+        <div class="dialog-tabs" role="tablist" aria-label="Acceso">
+          <button type="button" data-auth-mode="login" aria-selected="true">Entrar</button>
+          <button type="button" data-auth-mode="signup" aria-selected="false">Crear cuenta</button>
+        </div>
+        <form id="authForm">
+          <label id="displayNameRow" hidden>Nombre que se verá en la web<input name="display_name" minlength="2" maxlength="32" autocomplete="nickname" /></label>
+          <label>Correo electrónico<input name="email" type="email" required autocomplete="email" /></label>
+          <label>Contraseña<input name="password" type="password" required minlength="8" autocomplete="current-password" /></label>
+          <button class="primary-action" id="authSubmit" type="submit">Entrar</button>
         </form>
+        <div class="dialog-tabs"><button class="social-provider" type="button" id="googleLogin">Continuar con Google</button><button class="social-provider" type="button" id="facebookLogin">Continuar con Facebook</button></div>
+        <p id="socialAuthNote" class="dialog-note" hidden>Google y Facebook estarán disponibles próximamente. Mientras tanto puedes entrar con correo y contraseña.</p>
+        <button type="button" id="forgotPassword">He olvidado mi contraseña</button>
+        <p class="dialog-note">Las cuentas normales pueden usar la comunidad. Para aparecer como miembro de La Banda hace falta una invitación.</p>
+        <div class="dialog-actions"><button class="close-button" data-close="authDialog" type="button">Cerrar</button></div>
+      </div>
+    </dialog>
+    <dialog class="dialog" id="memberDialog">
+      <div class="dialog-content">
+        <p class="dialog-kicker">La Banda · Battlefield 6</p>
+        <h1>Mi espacio de miembro</h1>
+        <p>Tu contenido aparecerá asociado a tu nombre del clan.</p>
+        <p class="dialog-note" id="memberStatus"></p>
+        <form id="inviteForm">
+          <label>Clave de invitación del clan<input name="invite_code" required autocomplete="off" /></label>
+          <button class="primary-action" type="submit">Activar acceso de miembro</button>
+        </form>
+        <form id="profileForm">
+          <label>Nombre del clan<input name="display_name" required maxlength="32" autocomplete="nickname" /></label>
+          <button type="submit">Guardar mi nombre</button>
+        </form>
+        <form id="linksForm">
+          <label>Twitch<input name="twitch" type="url" placeholder="https://twitch.tv/tu-canal" /></label>
+          <label>YouTube<input name="youtube" type="url" placeholder="https://youtube.com/@tu-canal" /></label>
+          <label>TikTok<input name="tiktok" type="url" placeholder="https://tiktok.com/@tu-cuenta" /></label>
+          <button type="submit">Guardar mis enlaces</button>
+        </form>
+        <form id="videoForm">
+          <label>Título del vídeo<input name="title" required maxlength="80" /></label>
+          <label>Subir vídeo (MP4/WebM, máximo 50 MB)<input name="file" type="file" accept="video/mp4,video/webm" /></label>
+          <label>O pegar enlace del vídeo<input name="video_url" type="url" placeholder="https://..." /></label>
+          <button class="primary-action" type="submit">Publicar vídeo</button>
+        </form>
+        <h2>Mis vídeos y enlaces</h2>
+        <div class="content-list" id="myContent"></div>
+        <button type="button" id="signOutButton">Cerrar sesión</button>
+        <div class="dialog-actions"><button class="close-button" data-close="memberDialog" type="button">Cerrar</button></div>
+      </div>
+    </dialog>
+    <dialog class="dialog" id="communityDialog">
+      <div class="dialog-content">
+        <p class="dialog-kicker">La Banda · Battlefield 6</p><h1>Comunidad</h1>
+        <div class="dialog-tabs"><button type="button" data-community="members" aria-selected="true">Miembros de la banda</button><button type="button" data-community="users" aria-selected="false">Usuarios</button></div>
+        <div class="community-list" id="communityList"></div>
+        <div class="dialog-actions"><button class="close-button" data-close="communityDialog" type="button">Cerrar</button></div>
+      </div>
+    </dialog>
+    <dialog class="dialog" id="publicMemberDialog">
+      <div class="dialog-content">
+        <p class="dialog-kicker">Miembro de La Banda</p><h1 id="publicMemberName"></h1>
+        <h2>Vídeos publicados</h2><div class="content-list" id="publicMemberVideos"></div>
+        <h2>Canales y enlaces</h2><div class="content-list" id="publicMemberLinks"></div>
+        <div class="dialog-actions"><button class="close-button" data-close="publicMemberDialog" type="button">Cerrar</button></div>
       </div>
     </dialog>
     <dialog class="dialog" id="linksDialog"><div class="dialog-content"><p class="dialog-kicker">La Banda</p><h1 id="linksTitle"></h1><div id="linksList"></div><div class="dialog-actions"><button class="close-button" id="closeLinks" type="button">Cerrar</button></div></div></dialog>
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-    <script>
-      const dialog = document.querySelector("#infoDialog");
-      const dialogTitle = document.querySelector("#dialogTitle");
-      const dialogText = document.querySelector("#dialogText");
-      const toast = document.querySelector("#toast");
-      let toastTimer;
-
-      function showDialog(title, text) {
-        dialogTitle.textContent = title;
-        dialogText.textContent = text;
-        dialog.showModal();
-      }
-
-      function showToast(message) {
-        toast.textContent = message;
-        toast.hidden = false;
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
-      }
-
-      const pageDescriptions = {
-        "Inicio": "Estás en el inicio de La Banda. Aquí se reúnen los directos, los vídeos y la comunidad.",
-        "Directos": "Sigue las partidas en vivo de la comunidad La Banda.",
-        "Directo en vivo": "LA BANDA | Batalla épica en Battlefield 6. El reproductor de vídeo aún no está conectado en esta maqueta.",
-        "Vídeos": "Explora los últimos vídeos y partidas destacadas de Battlefield 6.",
-        "Todos los vídeos": "La biblioteca completa de vídeos todavía no está conectada en esta maqueta.",
-        "Clan": "Conoce a los miembros de La Banda y juega con la comunidad.",
-        "Nuestro clan": "La Banda: juntos somos más fuertes. Comunidad de Battlefield 6.",
-        "Perfil": "Inicia sesión para consultar y editar tu perfil de jugador.",
-        "Foro": "El foro de la comunidad todavía no está conectado en esta maqueta.",
-        "Ranking": "El ranking de jugadores todavía no está conectado en esta maqueta.",
-        "Notificaciones": "Tienes 3 notificaciones nuevas.",
-        "Chat en directo": "El chat está listo para escribir. Los mensajes de esta maqueta se quedan en tu navegador.",
-        "Miembros destacados": "Estos son algunos de los miembros destacados de La Banda."
-      };
-
-      document.querySelectorAll("[data-page]").forEach((button) => {
-        button.addEventListener("click", () => {
-          const title = button.dataset.page;
-          if (title === "Unirse al clan") {
-            showDialog("Únete al clan", "La inscripción aún no está conectada. Esta maqueta no envía ni guarda solicitudes.");
-            return;
-          }
-          showDialog(title, pageDescriptions[title] || "Sección de La Banda.");
-        });
-      });
-
-      document.querySelectorAll("[data-channel]").forEach((button) => {
-        button.addEventListener("click", () => openMemberLinks(button.dataset.channel));
-      });
-
-      document.querySelectorAll("[data-video]").forEach((button) => {
-        button.addEventListener("click", () => showDialog(button.dataset.video, "La reproducción de este vídeo todavía no está conectada en esta maqueta."));
-      });
-
-      document.querySelectorAll("[data-member]").forEach((button) => {
-        button.addEventListener("click", () => showDialog(button.dataset.member, "La ficha de este miembro todavía no está conectada en esta maqueta."));
-      });
-
-      document.querySelector("#searchForm").addEventListener("submit", (event) => {
-        event.preventDefault();
-        const query = document.querySelector("#playerSearch").value.trim();
-        if (!query) {
-          document.querySelector("#playerSearch").focus();
-          return;
-        }
-        const players = ["CarlosBF6", "LaBandaFan", "PlayGamer", "AlexGamer", "Fenix18", "MartaJuega", "Jugador Pro"];
-        const matches = players.filter((player) => player.toLocaleLowerCase("es").includes(query.toLocaleLowerCase("es")));
-        if (matches.length) {
-          showDialog(matches.length === 1 ? matches[0] : `Jugadores: ${matches.length}`, matches.join(" · "));
-        } else {
-          showDialog("Sin resultados", `No hay jugadores de ejemplo que coincidan con «${query}».`);
-        }
-      });
-
-      const emojiPicker = document.querySelector("#emojiPicker");
-      document.querySelector("#emojiButton").addEventListener("click", () => emojiPicker.classList.toggle("open"));
-      emojiPicker.querySelectorAll("button").forEach((button) => button.addEventListener("click", () => {
-        const input = document.querySelector("#chatMessage");
-        input.value += ` ${button.textContent}`;
-        input.focus();
-        emojiPicker.classList.remove("open");
-      }));
-
-      document.querySelector("#chatForm").addEventListener("submit", (event) => {
-        event.preventDefault();
-        const input = document.querySelector("#chatMessage");
-        if (!input.value.trim()) {
-          input.focus();
-          return;
-        }
-        const message = document.querySelector("#chatNewMessage");
-        message.replaceChildren();
-        const author = document.createElement("strong");
-        author.textContent = "Tú:";
-        const like = document.createElement("button");
-        like.type = "button";
-        like.className = "message-like";
-        like.textContent = "♡ 0";
-        like.addEventListener("click", () => { like.textContent = like.textContent.includes("♥") ? "♡ 0" : "♥ 1"; });
-        message.append(author, document.createTextNode(input.value.trim()), like);
-        message.hidden = false;
-        input.value = "";
-        emojiPicker.classList.remove("open");
-        showToast("Mensaje añadido en esta vista. El chat no está conectado a un servidor.");
-      });
-
-      const memberDialog = document.querySelector("#memberDialog");
-      const memberKey = "laBandaMembers";
-      const readMembers = () => {
-        try { return JSON.parse(localStorage.getItem(memberKey) || "[]"); }
-        catch { return []; }
-      };
-      function safePlatformURL(value, platform) {
-        if (!value) return null;
-        try {
-          const url = new URL(value);
-          if (url.protocol !== "https:") return null;
-          const host = url.hostname.toLowerCase();
-          const allowed = { Twitch: ["twitch.tv"], YouTube: ["youtube.com", "youtu.be"], TikTok: ["tiktok.com"] }[platform] || [];
-          return allowed.some((domain) => host === domain || host.endsWith(`.${domain}`)) ? url.href : null;
-        } catch { return null; }
-      }
-      function renderMembers() {
-        const surface = document.querySelector("#memberSurface");
-        surface.replaceChildren();
-        const members = readMembers().slice(-5).reverse();
-        if (!members.length) {
-          const empty = document.createElement("span");
-          empty.className = "member-empty";
-          empty.textContent = "Aún no hay miembros registrados";
-          surface.append(empty);
-          return;
-        }
-        members.forEach((member) => {
-          const chip = document.createElement("span");
-          chip.className = "member-chip";
-          const avatar = document.createElement("b");
-          avatar.textContent = member.name.slice(0, 1).toUpperCase();
-          chip.append(avatar, document.createTextNode(member.name));
-          surface.append(chip);
-        });
-      }
-      function openMemberLinks(platform) {
-        const matches = readMembers().map((member) => ({
-          name: member.name,
-          url: safePlatformURL(member[platform.toLowerCase()], platform)
-        })).filter((member) => member.url);
-        if (!matches.length) {
-          showDialog(platform, `Todavía no hay miembros registrados con enlace de ${platform}.`);
-          return;
-        }
-        if (matches.length === 1) {
-          window.open(matches[0].url, "_blank", "noopener,noreferrer");
-          return;
-        }
-        const list = document.querySelector("#linksList");
-        list.replaceChildren();
-        document.querySelector("#linksTitle").textContent = `Canales de ${platform}`;
-        matches.forEach((member) => {
-          const link = document.createElement("a");
-          link.href = member.url;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          link.textContent = member.name;
-          link.style.cssText = "display:block;padding:10px 0;color:#71c5ff";
-          list.append(link);
-        });
-        document.querySelector("#linksDialog").showModal();
-      }
-      document.querySelector("#registerTrigger").addEventListener("click", () => memberDialog.showModal());
-      document.querySelector("#memberForm").addEventListener("submit", (event) => {
-        event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        const name = String(data.get("name") || "").trim();
-        if (!name) return;
-        const members = readMembers().filter((member) => member.name.toLocaleLowerCase("es") !== name.toLocaleLowerCase("es"));
-        members.push({ name, twitch: safePlatformURL(data.get("twitch"), "Twitch"), youtube: safePlatformURL(data.get("youtube"), "YouTube"), tiktok: safePlatformURL(data.get("tiktok"), "TikTok") });
-        localStorage.setItem(memberKey, JSON.stringify(members));
-        renderMembers();
-        memberDialog.close();
-        event.currentTarget.reset();
-        showToast("Registro guardado en este navegador.");
-      });
-      document.querySelector("#closeLinks").addEventListener("click", () => document.querySelector("#linksDialog").close());
-      renderMembers();
-
-      document.querySelector("#closeDialog").addEventListener("click", () => dialog.close());
-      dialog.addEventListener("click", (event) => {
-        if (event.target === dialog) dialog.close();
-      });
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="./config.js"></script>
+    <script src="./app.js"></script>
   </body>
 </html>

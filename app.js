@@ -229,8 +229,12 @@
 
   $("#videoForm").addEventListener("submit", async (event) => {
     event.preventDefault();
-    if (!requireBackend() || !user) return;
-    if (profile?.role !== "member") return notice("Activa primero tu acceso con una clave de invitación.");
+    if (!requireBackend()) return;
+    if (!user) {
+      notice("Inicia sesión con una cuenta de miembro para publicar vídeos.");
+      return openAuth();
+    }
+    if (profile?.role !== "member") return notice("Solo los miembros de La Banda pueden publicar vídeos. Activa tu cuenta con la clave de invitación.");
     const values = new FormData(event.currentTarget);
     const title = String(values.get("title") || "").trim();
     const file = values.get("file");
@@ -268,7 +272,7 @@
     $("#headerAvatarInitial").textContent = user ? accountName.slice(0, 1).toLocaleUpperCase("es") : "↗";
     $("#notificationButton").hidden = !user;
     $("#headerProfileButton").setAttribute("aria-label", user ? `Perfil de ${accountName}` : "Crear cuenta");
-    $("#memberStatus").textContent = !user ? "Inicia sesión con tu cuenta para continuar." : isMember ? `Sesión: ${profile.display_name} · Miembro de La Banda` : `Sesión: ${profile?.display_name || user.email} · Usuario normal. Usa una clave para activar el perfil de miembro.`;
+    $("#memberStatus").textContent = !user ? "Inicia sesión con tu cuenta para continuar." : isMember ? `Sesión: ${profile.display_name} · Miembro de La Banda` : `Sesión: ${profile?.display_name || user.email} · Usuario normal. Solo los miembros pueden publicar vídeos; activa tu perfil con una clave de invitación.`;
     ["#profileForm", "#linksForm", "#videoForm", "#myContent", "#inviteForm"].forEach((selector) => { $(selector).hidden = selector === "#inviteForm" ? isMember : !isMember; });
     if (profile?.display_name) $("#profileForm [name=display_name]").value = profile.display_name;
   }

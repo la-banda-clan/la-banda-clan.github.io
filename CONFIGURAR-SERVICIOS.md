@@ -27,6 +27,6 @@ Cada proveedor necesita un identificador y una clave OAuth creados en la consola
 
 ## Vídeos y chat
 
-Los miembros pueden subir MP4 o WebM de hasta 50 MB, o pegar un enlace HTTPS. Los archivos subidos al bucket son públicos para que se reproduzcan en el sitio; cada miembro solo puede añadir o borrar contenido de su carpeta. El chat compartido y las reacciones usan la base de datos en tiempo real de Supabase.
+Solo las cuentas con rol `member` pueden publicar vídeos. Los usuarios normales, incluso con una sesión iniciada, no pueden insertar vídeos ni subir archivos: las políticas RLS de `member_videos` y `storage.objects` validan el rol en Supabase. Los archivos son públicos para su reproducción en la web, pero subirlos o borrarlos requiere ser miembro y usar la carpeta propia. En proyectos existentes, ejecuta `supabase/migrations/20261204_members_only_video_uploads.sql` en SQL Editor para reafirmar esas políticas. El chat compartido y las reacciones usan la base de datos en tiempo real de Supabase.
 
 La clave `publishable` de `config.js` es pública y está limitada por las políticas RLS. Nunca pongas una clave `secret` o `service_role` en `config.js`, en el HTML ni en GitHub.

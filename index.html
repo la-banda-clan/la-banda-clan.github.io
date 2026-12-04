@@ -257,6 +257,7 @@
       .dialog-content button:not(.close-button), .action-button { padding:10px 14px; border:1px solid #47698e; border-radius:8px; color:white; background:#12335b; cursor:pointer; font:inherit; }
       .dialog-content button:disabled { opacity:.55; cursor:wait; }
       .dialog-note { margin-top:12px !important; color:#9fb0c6 !important; font-size:13px; }
+      .auth-feedback { min-height: 1.4em; margin-top: 10px !important; color: #ffd46b !important; font-size: 13px; }
       .dialog-tabs { display:flex; gap:8px; margin:16px 0; }
       .dialog-content .social-provider:disabled { cursor:not-allowed; }
       .dialog-tabs button[aria-selected="true"] { border-color:#ffd02a; background:#18365b; }
@@ -429,11 +430,12 @@
         <h1 id="authTitle">Accede a La Banda</h1>
         <button type="button" id="authSwitchButton" class="dialog-note auth-switch-button">¿No tienes cuenta? Crear cuenta</button>
         <form id="authForm">
-          <label id="displayNameRow" hidden>Nombre que se verá en la web<input name="display_name" minlength="2" maxlength="32" autocomplete="nickname" /></label>
+          <label id="displayNameRow" hidden>Nombre que se verá en la web<input name="display_name" required minlength="2" maxlength="32" autocomplete="nickname" /></label>
           <label>Correo electrónico<input name="email" type="email" required autocomplete="email" /></label>
           <label>Contraseña<input name="password" type="password" required minlength="8" autocomplete="current-password" /></label>
           <button class="primary-action" id="authSubmit" type="submit">Entrar</button>
         </form>
+        <p id="authFeedback" class="auth-feedback" role="status" aria-live="polite"></p>
         <div class="dialog-tabs"><button class="social-provider" type="button" id="googleLogin">Continuar con Google</button><button class="social-provider" type="button" id="facebookLogin">Continuar con Facebook</button></div>
         <p id="socialAuthNote" class="dialog-note" hidden>Google y Facebook estarán disponibles próximamente. Mientras tanto puedes entrar con correo y contraseña.</p>
         <button type="button" id="forgotPassword">He olvidado mi contraseña</button>

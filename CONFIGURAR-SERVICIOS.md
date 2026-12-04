@@ -4,12 +4,18 @@
 
 - Supabase está conectado al dominio `https://la-banda-clan.github.io/`.
 - Las tablas, permisos y almacenamiento de vídeos ya están creados.
-- El registro con correo y contraseña está habilitado.
+- El registro usa Supabase Auth con correo y contraseña. Si aparece «Database error saving new user», ejecuta una vez `supabase/migrations/20261204_fix_profile_signup.sql` en el SQL Editor; corrige el perfil automático cuando dos personas eligen el mismo nombre público.
 - La función de invitación está desplegada y el secreto `CLAN_INVITE_CODE` está guardado en Supabase.
 - Google y Facebook quedan desactivados hasta configurar las credenciales OAuth de esas plataformas. Sus botones aparecen inactivos mientras tanto.
 - Las cifras de miembros y vídeos salen de Supabase. «Seguidores» cuenta las cuentas que pulsan el corazón para seguir al clan dentro de la web.
 - El encabezado muestra la cuenta que ha iniciado sesión; no contiene un jugador de ejemplo ni un número de avisos inventado.
-- La versión nueva todavía debe publicarse desde la rama `features/member-media` del repositorio.
+- La web publicada usa la rama `main`. La antigua referencia a `features/member-media` ya no es necesaria.
+
+## Registro de cuentas
+
+El formulario pide un nombre público, un correo y una contraseña de al menos 8 caracteres. Si Supabase tiene la confirmación de correo activada, la persona debe abrir el mensaje de confirmación antes de iniciar sesión. Revisa también la carpeta de correo no deseado. La interfaz mantiene visible el cambio entre entrar y crear cuenta y muestra los errores junto al formulario.
+
+El nombre público es único, pero no debe impedir el alta de una cuenta: la migración añade automáticamente un sufijo cuando el nombre ya está ocupado. No desactives la protección de confirmación del correo para evitar este problema.
 
 ## Acceso de miembros
 

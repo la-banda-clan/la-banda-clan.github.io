@@ -56,8 +56,9 @@
     $("#authSubmit").textContent = signup ? "Crear cuenta" : "Entrar";
     $("#displayNameRow").hidden = !signup;
     $("#authForm [name=password]").autocomplete = signup ? "new-password" : "current-password";
-    $("#authSwitchButton").hidden = authContext === "account";
-    $("#authSwitchButton").textContent = signup ? "Ya tienes cuenta? Iniciar sesión" : "¿No tienes cuenta? Crear cuenta";
+    $("#authSwitchButton").hidden = false;
+    $("#authSwitchButton").textContent = signup ? "¿Ya tienes cuenta? Entrar" : "¿No tienes cuenta? Crear cuenta";
+    $("#authFeedback").textContent = "";
   }
 
   document.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", () => $(`#${button.dataset.close}`).close()));
@@ -69,7 +70,7 @@
   $("#registerTrigger").addEventListener("click", () => openAuth("signup", "account"));
   $("#membersNavButton").addEventListener("click", openMemberArea);
   $("#authSwitchButton").addEventListener("click", () => setAuthMode(authMode === "signup" ? "login" : "signup"));
-  $("#headerProfileButton").addEventListener("click", () => user ? openMemberArea() : openAuth("signup", "account"));
+  $("#headerProfileButton").addEventListener("click", () => user ? openMemberArea() : openAuth("login", "account"));
 
   document.querySelectorAll("[data-page]").forEach((button) => button.addEventListener("click", () => {
     const page = button.dataset.page;
@@ -115,17 +116,38 @@
     try {
       if (authMode === "signup") {
         const displayName = String(data.get("display_name") || "").trim();
-        if (!displayName) return notice("Escribe el nombre que verán los demás.");
-        const { error } = await db.auth.signUp({ email, password, options: { data: { display_name: displayName } } });
+        if (displayName.length < 2) {
+          $("#authFeedback").textContent = "Escribe un nombre de al menos 2 caracteres.";
+          return;
+        }
+        const { data: result, error } = await db.auth.signUp({ email, password, options: { data: { display_name: displayName } } });
         if (error) throw error;
-        notice("Cuenta creada. Revisa tu correo para confirmar el registro y después inicia sesión.");
+        if (result.session) {
+          user = result.user;
+          $("#authDialog").close();
+          await refreshIdentity();
+          notice("Cuenta creada. Ya has iniciado sesión.");
+        } else {
+          setAuthMode("login");
+          $("#authForm [name=password]").value = "";
+          $("#authFeedback").textContent = "Si el registro se ha aceptado, te enviaremos un correo para confirmar la dirección. Revisa también Spam. Después podrás entrar con tu correo y contraseña.";
+        }
       } else {
         const { error } = await db.auth.signInWithPassword({ email, password });
         if (error) throw error;
         $("#authDialog").close();
         notice("Has iniciado sesión.");
       }
-    } catch (error) { notice(error.message || "No se pudo completar el acceso."); }
+    } catch (error) {
+      const message = String(error?.message || "");
+      const knownErrors = {
+        "User already registered": "Ese correo ya tiene una cuenta. Entra o usa «He olvidado mi contraseña».",
+        "Database error saving new user": "Supabase no pudo crear el perfil. El administrador debe aplicar la migración de registro incluida en supabase/migrations.",
+        "Invalid login credentials": "El correo o la contraseña no coinciden. Si acabas de registrarte, confirma primero tu correo.",
+        "Email not confirmed": "Confirma tu correo desde el enlace que te enviamos antes de iniciar sesión."
+      };
+      $("#authFeedback").textContent = knownErrors[message] || message || "No se pudo completar el acceso. Inténtalo de nuevo.";
+    }
     finally { button.disabled = false; }
   });
 
@@ -559,5 +581,8 @@
     });
   }
 
-  init();
+    init().catch((error) => {
+      console.error("La Banda initialization failed", error);
+      notice("No se pudieron cargar los servicios. Recarga la página y vuelve a intentarlo.");
+    });
 })();

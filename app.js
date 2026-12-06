@@ -64,7 +64,7 @@
   document.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", () => $(`#${button.dataset.close}`).close()));
   $("#closeDialog").addEventListener("click", () => $("#infoDialog").close());
   $("#closeLinks").addEventListener("click", () => $("#linksDialog").close());
-  ["#authDialog", "#memberDialog", "#communityDialog", "#publicMemberDialog", "#linksDialog", "#infoDialog"].forEach((selector) => {
+  ["#authDialog", "#memberDialog", "#communityDialog", "#publicMemberDialog", "#allVideosDialog", "#linksDialog", "#infoDialog"].forEach((selector) => {
     $(selector).addEventListener("click", (event) => { if (event.target === event.currentTarget) event.currentTarget.close(); });
   });
   $("#registerTrigger").addEventListener("click", () => openAuth("signup", "account"));
@@ -78,7 +78,7 @@
     if (page === "Unirse al clan") return openMemberArea();
     if (["Clan", "Miembros destacados", "Usuarios", "Comunidad"].includes(page)) return openCommunity(page === "Usuarios" ? "users" : "members");
     if (page === "Perfil") return user ? openMemberArea() : openAuth();
-    if (page === "Vídeos" || page === "Todos los vídeos") return openCommunity("members");
+    if (page === "Vídeos" || page === "Todos los vídeos") return openAllVideos();
     const copy = {
       "Inicio": "Estás en el inicio de La Banda. Aquí se reúnen los directos, los vídeos y la comunidad.",
       "Directos": "Sigue las partidas en vivo de la comunidad La Banda.",
@@ -93,6 +93,7 @@
   }));
 
   document.querySelectorAll("[data-channel]").forEach((button) => button.addEventListener("click", () => openMemberLinks(button.dataset.channel)));
+  $("#socialWhatsApp").addEventListener("click", () => openWhatsApp("Hola, quiero contactar con La Banda."));
   document.querySelectorAll("[data-member]").forEach((button) => button.addEventListener("click", () => openCommunity("members", button.dataset.member)));
   document.querySelector("#searchForm").addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -408,6 +409,71 @@
     });
     $("#linksDialog").showModal();
   }
+
+  function openWhatsApp(message) {
+    const number = String(config.whatsappNumber || "").replace(/\D/g, "");
+    if (!/^[1-9]\d{6,14}$/.test(number)) return notice("El contacto de WhatsApp todavía no está configurado.");
+    window.open(`https://wa.me/${number}?text=${encodeURIComponent(message)}`, "_blank", "noopener,noreferrer");
+  }
+
+  async function openAllVideos() {
+    const list = $("#allVideosList");
+    list.replaceChildren();
+    if (!db) {
+      list.textContent = "Los vídeos se mostrarán aquí cuando se conecte el servicio de la web.";
+      $("#allVideosDialog").showModal();
+      return;
+    }
+    const { data, error } = await db.from("member_videos")
+      .select("title,external_url,storage_path,created_at,profiles(display_name)")
+      .order("created_at", { ascending: false }).limit(1000);
+    if (error) return notice(error.message);
+    (data || []).forEach((item) => {
+      const card = document.createElement("article"); card.className = "video-dialog-card";
+      const title = document.createElement("strong"); title.textContent = item.title || "Vídeo de La Banda";
+      const author = document.createElement("small"); author.textContent = item.profiles?.display_name || "Miembro de La Banda";
+      card.append(title, author);
+      if (item.storage_path) {
+        const { data: urlData } = db.storage.from("video-clips").getPublicUrl(item.storage_path);
+        const video = document.createElement("video"); video.src = urlData.publicUrl; video.controls = true; video.preload = "metadata"; video.title = item.title || "Vídeo de La Banda"; card.append(video);
+      } else if (item.external_url) {
+        const link = document.createElement("a"); link.href = item.external_url; link.target = "_blank"; link.rel = "noopener noreferrer"; link.textContent = "▶ Abrir vídeo"; card.append(link);
+      }
+      list.append(card);
+    });
+    if (!list.childElementCount) list.textContent = "Todavía no hay vídeos publicados.";
+    $("#allVideosDialog").showModal();
+  }
+
+  let supportLastMessage = "";
+  function addSupportMessage(message, sender = "bot") {
+    const bubble = document.createElement("div"); bubble.className = `support-message${sender === "user" ? " user" : ""}`; bubble.textContent = message;
+    const messages = $("#supportMessages"); messages.append(bubble); messages.scrollTop = messages.scrollHeight;
+  }
+  function supportAnswer(message) {
+    const text = message.toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    if (/video|subir|publicar|archivo/.test(text)) return "Solo los miembros activos pueden publicar vídeos. Inicia sesión con tu cuenta de miembro, abre «Mi espacio de miembro» y usa el formulario de vídeo. Los archivos admitidos son MP4 o WebM de hasta 50 MB.";
+    if (/miembro|clan|invitacion|clave/.test(text)) return "Crea una cuenta o inicia sesión y abre «Unirse al clan». Para activar el perfil de miembro necesitas la clave de invitación del clan.";
+    if (/contrasena|password|correo|entrar|registro|registr/.test(text)) return "Comprueba que has confirmado tu correo y que la contraseña tenga al menos 8 caracteres. Si no recuerdas la contraseña, pulsa «He olvidado mi contraseña» en la ventana de acceso.";
+    if (/chat|mensaje|foro|ranking/.test(text)) return "El chat de la página requiere una cuenta. El foro y el ranking aún no están disponibles.";
+    return "No encuentro una solución automática para eso. Si aún necesitas ayuda, pulsa «Escribir por WhatsApp» y prepara un mensaje con el problema.";
+  }
+  $("#supportToggle").addEventListener("click", () => {
+    const panel = $("#supportPanel"); panel.hidden = !panel.hidden;
+    $("#supportToggle").setAttribute("aria-expanded", String(!panel.hidden));
+    if (!panel.hidden) $("#supportForm [name=message]").focus();
+  });
+  $("#supportClose").addEventListener("click", () => { $("#supportPanel").hidden = true; $("#supportToggle").setAttribute("aria-expanded", "false"); });
+  $("#supportForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const field = event.currentTarget.elements.message;
+    supportLastMessage = String(field.value || "").trim();
+    if (!supportLastMessage) return;
+    addSupportMessage(supportLastMessage, "user");
+    addSupportMessage(supportAnswer(supportLastMessage));
+    field.value = "";
+  });
+  $("#supportWhatsapp").addEventListener("click", () => openWhatsApp(`Hola, necesito ayuda con la web de La Banda.${supportLastMessage ? ` Mi problema: ${supportLastMessage}` : ""}`));
 
   async function openCommunity(mode = "members", selectedName = null) {
     if (!requireBackend()) return;

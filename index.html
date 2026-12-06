@@ -484,7 +484,7 @@
         <div class="dialog-tabs"><button class="social-provider" type="button" id="googleLogin">Continuar con Google</button><button class="social-provider" type="button" id="facebookLogin">Continuar con Facebook</button></div>
         <p id="socialAuthNote" class="dialog-note" hidden>Google y Facebook estarán disponibles próximamente. Mientras tanto puedes entrar con correo y contraseña.</p>
         <button type="button" id="forgotPassword">He olvidado mi contraseña</button>
-        <p class="dialog-note">Las cuentas normales pueden usar la comunidad. Para aparecer como miembro de La Banda hace falta una invitación.</p>
+        <p class="dialog-note">Crear una cuenta da acceso a la comunidad. Ser miembro de La Banda requiere aprobación del clan.</p>
         <div class="dialog-actions"><button class="close-button" data-close="authDialog" type="button">Cerrar</button></div>
       </div>
     </dialog>
@@ -495,8 +495,9 @@
         <p>Tu contenido aparecerá asociado a tu nombre del clan.</p>
         <p class="dialog-note" id="memberStatus"></p>
         <form id="inviteForm">
-          <label>Clave de invitación del clan<input name="invite_code" required autocomplete="off" /></label>
-          <button class="primary-action" type="submit">Activar acceso de miembro</button>
+          <label>Solicitud para unirte al clan (opcional)<textarea name="message" maxlength="500" rows="3" placeholder="Cuéntanos un poco sobre ti o por qué quieres unirte..."></textarea></label>
+          <p class="dialog-note" id="membershipRequestStatus">Las cuentas normales pueden participar en la comunidad. Las solicitudes de miembro las revisa el clan.</p>
+          <button class="primary-action" id="membershipRequestSubmit" type="submit">Solicitar ser miembro</button>
         </form>
         <form id="profileForm">
           <label>Nombre del clan<input name="display_name" required maxlength="32" autocomplete="nickname" /></label>
@@ -559,6 +560,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="./config.js?v=20261206-whatsapp-contact"></script>
-    <script src="./app.js?v=20261206-video-help-whatsapp"></script>
+    <script src="./app.js?v=20261206-member-approval"></script>
   </body>
 </html>

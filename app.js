@@ -38,15 +38,16 @@
     $("#authDialog").showModal();
   }
 
-  function openMemberArea() {
+  async function openMemberArea() {
     if (!user) {
       openAuth();
       notice("Entra o crea una cuenta para abrir tu espacio.");
       return;
     }
+    await refreshIdentity();
     fillMemberForms();
     $("#memberDialog").showModal();
-    loadMyContent();
+    await Promise.all([loadMyContent(), loadMembershipRequest()]);
   }
 
   function setAuthMode(mode) {
@@ -180,18 +181,34 @@
     event.preventDefault();
     if (!requireBackend()) return;
     if (!user) return openAuth();
-    const code = String(new FormData(event.currentTarget).get("invite_code") || "").trim();
-    const { error } = await db.functions.invoke("redeem-clan-invite", { body: { code } });
-    if (error) return notice(error.message || "La clave no es válida.");
-    notice("Ya formas parte de La Banda.");
-    await refreshIdentity();
-    fillMemberForms();
+    if (profile?.role === "member") return notice("Tu cuenta ya es miembro de La Banda.");
+    const form = event.currentTarget;
+    const button = $("#membershipRequestSubmit");
+    const message = String(new FormData(form).get("message") || "").trim();
+    button.disabled = true;
+    try {
+      const { error } = await db.from("membership_requests").insert({ user_id: user.id, message: message || null, status: "pending" });
+      if (error?.code === "23505") {
+        $("#membershipRequestStatus").textContent = "Ya tienes una solicitud pendiente. El clan la revisará.";
+        button.disabled = true;
+        return;
+      }
+      if (error) throw error;
+      form.reset();
+      $("#membershipRequestStatus").textContent = "Solicitud enviada. Seguirás como usuario normal hasta que el clan la apruebe.";
+      notice("Solicitud enviada para revisión.");
+      await loadMembershipRequest();
+    } catch (error) {
+      notice(error.message || "No se pudo enviar la solicitud. Inténtalo de nuevo más tarde.");
+    } finally {
+      if (!$("#membershipRequestStatus").textContent.includes("pendiente")) button.disabled = false;
+    }
   });
 
   $("#profileForm").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!requireBackend() || !user) return;
-    if (profile?.role !== "member") return notice("Activa primero tu acceso con una clave de invitación.");
+    if (profile?.role !== "member") return notice("El perfil de clan y sus enlaces solo están disponibles para miembros aprobados.");
     const display_name = String(new FormData(event.currentTarget).get("display_name") || "").trim();
     const { error } = await db.from("profiles").update({ display_name }).eq("id", user.id);
     if (error) return notice(error.message);
@@ -212,7 +229,7 @@
   $("#linksForm").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!requireBackend() || !user) return;
-    if (profile?.role !== "member") return notice("Activa primero tu acceso con una clave de invitación.");
+    if (profile?.role !== "member") return notice("El perfil de clan y sus enlaces solo están disponibles para miembros aprobados.");
     const values = new FormData(event.currentTarget);
     for (const [platform, field] of Object.entries(providers)) {
       const value = String(values.get(field) || "").trim();
@@ -235,7 +252,7 @@
       notice("Inicia sesión con una cuenta de miembro para publicar vídeos.");
       return openAuth();
     }
-    if (profile?.role !== "member") return notice("Solo los miembros de La Banda pueden publicar vídeos. Activa tu cuenta con la clave de invitación.");
+    if (profile?.role !== "member") return notice("Solo los miembros aprobados de La Banda pueden publicar vídeos. Solicita acceso y espera la aprobación del clan.");
     const values = new FormData(event.currentTarget);
     const title = String(values.get("title") || "").trim();
     const file = values.get("file");
@@ -273,9 +290,36 @@
     $("#headerAvatarInitial").textContent = user ? accountName.slice(0, 1).toLocaleUpperCase("es") : "↗";
     $("#notificationButton").hidden = !user;
     $("#headerProfileButton").setAttribute("aria-label", user ? `Perfil de ${accountName}` : "Crear cuenta");
-    $("#memberStatus").textContent = !user ? "Inicia sesión con tu cuenta para continuar." : isMember ? `Sesión: ${profile.display_name} · Miembro de La Banda` : `Sesión: ${profile?.display_name || user.email} · Usuario normal. Solo los miembros pueden publicar vídeos; activa tu perfil con una clave de invitación.`;
+    $("#memberStatus").textContent = !user ? "Inicia sesión con tu cuenta para continuar." : isMember ? `Sesión: ${profile.display_name} · Miembro de La Banda` : `Sesión: ${profile?.display_name || user.email} · Usuario registrado. Puedes participar en la comunidad; la membresía requiere aprobación del clan.`;
     ["#profileForm", "#linksForm", "#videoForm", "#myContent", "#inviteForm"].forEach((selector) => { $(selector).hidden = selector === "#inviteForm" ? isMember : !isMember; });
     if (profile?.display_name) $("#profileForm [name=display_name]").value = profile.display_name;
+  }
+
+  async function loadMembershipRequest() {
+    const status = $("#membershipRequestStatus");
+    const button = $("#membershipRequestSubmit");
+    if (!status || !button || !db || !user || profile?.role === "member") return;
+    const { data, error } = await db.from("membership_requests")
+      .select("status,created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (error) {
+      status.textContent = "No se pudo consultar la solicitud. Prueba de nuevo más tarde.";
+      button.disabled = false;
+      return;
+    }
+    if (data?.status === "pending") {
+      status.textContent = "Solicitud pendiente de revisión. Tu cuenta seguirá siendo de usuario mientras tanto.";
+      button.disabled = true;
+    } else if (data?.status === "rejected") {
+      status.textContent = "La solicitud anterior no fue aprobada. Si quieres, puedes enviar otra.";
+      button.disabled = false;
+    } else {
+      status.textContent = "Las cuentas normales pueden participar en la comunidad. Las solicitudes de miembro las revisa el clan.";
+      button.disabled = false;
+    }
   }
   $("#notificationButton").addEventListener("click", () => info("Notificaciones", "Aún no tienes notificaciones nuevas."));
 
@@ -453,7 +497,7 @@
   function supportAnswer(message) {
     const text = message.toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     if (/video|subir|publicar|archivo/.test(text)) return "Solo los miembros activos pueden publicar vídeos. Inicia sesión con tu cuenta de miembro, abre «Mi espacio de miembro» y usa el formulario de vídeo. Los archivos admitidos son MP4 o WebM de hasta 50 MB.";
-    if (/miembro|clan|invitacion|clave/.test(text)) return "Crea una cuenta o inicia sesión y abre «Unirse al clan». Para activar el perfil de miembro necesitas la clave de invitación del clan.";
+    if (/miembro|clan|invitacion|clave/.test(text)) return "Crea una cuenta normal, inicia sesión y abre «Unirse al clan» para enviar una solicitud. El clan la revisa; solo los miembros aprobados pueden subir vídeos.";
     if (/contrasena|password|correo|entrar|registro|registr/.test(text)) return "Comprueba que has confirmado tu correo y que la contraseña tenga al menos 8 caracteres. Si no recuerdas la contraseña, pulsa «He olvidado mi contraseña» en la ventana de acceso.";
     if (/chat|mensaje|foro|ranking/.test(text)) return "El chat de la página requiere una cuenta. El foro y el ranking aún no están disponibles.";
     return "No encuentro una solución automática para eso. Si aún necesitas ayuda, pulsa «Escribir por WhatsApp» y prepara un mensaje con el problema.";

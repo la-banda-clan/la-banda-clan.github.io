@@ -17,8 +17,8 @@ language plpgsql
 security definer set search_path = ''
 as $$
 begin
-  if new.role is distinct from old.role and coalesce(auth.role(), '') <> 'service_role' then
-    raise exception 'Only the clan invitation service can change a profile role';
+  if new.role is distinct from old.role and session_user <> 'postgres' then
+    raise exception 'Clan membership can only be changed by an administrator in SQL Editor';
   end if;
   return new;
 end;
